@@ -1,0 +1,63 @@
+/* static/style.css */
+:root {
+  --transition: all 0.4s ease;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: 0 15px 35px rgba(0,0,0,.1);
+}
+
+.form-label { color:#2c3e50; font-weight:600; }
+.form-control, .form-select {
+  border-radius:15px;
+  padding:14px;
+  font-size:1.1rem;
+  border:2px solid #e0e0e0;
+  transition:var(--transition);
+}
+.form-control:focus, .form-select:focus {
+  border-color:#4CAF50;
+  box-shadow:0 0 0 .2rem rgba(76,175,80,.25);
+}
+
+/* radio button groups */
+.btn-check:checked + .btn { background:#4CAF50 !important; color:#fff !important; border-color:#4CAF50 !important; }
+.btn-outline-success { border-color:#4CAF50; color:#4CAF50; }
+.btn-outline-success:hover { background:#4CAF50; color:#fff; }
+.btn-outline-warning { border-color:#ffc107; color:#ffc107; }
+.btn-outline-warning:hover { background:#ffc107; color:#fff; }
+.btn-outline-danger { border-color:#dc3545; color:#dc3545; }
+.btn-outline-danger:hover { background:#dc3545; color:#fff; }
+
+.btn-success {
+  border-radius:50px;
+  padding:14px 50px;
+  font-weight:600;
+  font-size:1.2rem;
+  transition:var(--transition);
+}
+.btn-success:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(40,167,69,.4); }
+
+.result-box {
+  background:linear-gradient(135deg,#28a745,#20c997);
+  animation:fadeIn .8s;
+}
+.progress {
+  border-radius:50px;
+  overflow:hidden;
+  height:40px;
+}
+.progress-bar {
+  font-weight:bold;
+  font-size:1.2rem;
+  transition:width .6s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }

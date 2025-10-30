@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heart Check – Simple & Fast</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+
+<body {% if show_result %}style="--prob-yes:{{ prob_yes_val }}%; --prob-no:{{ prob_no_val }}%;"{% endif %}>
+<div class="container py-5">
+
+  <div class="text-center mb-5">
+    <h1 class="display-5 fw-bold text-primary">Heart Check – Know Your Risk in 30 Seconds</h1>
+    <p class="lead text-muted">Just fill the boxes – no login, no data saved.</p>
+  </div>
+
+  <div class="card shadow-lg border-0 rounded-4 mx-auto" style="max-width:800px;">
+    <div class="card-body p-5">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat,msg in messages %}
+            <div class="alert alert-danger alert-dismissible fade show">
+              {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" novalidate>
+        <div class="row g-4">
+
+          <!-- Age -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">How old are you? <span class="text-muted small">(years)</span></label>
+            <input type="number" name="age" class="form-control form-control-lg"
+                   placeholder="e.g., 45" required min="18" max="100">
+            <small class="text-muted">Example: 35, 50, 65</small>
+          </div>
+
+          <!-- Sex -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Your gender?</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="sex" id="male" value="M" required>
+              <label class="btn btn-outline-primary btn-lg" for="male">Male</label>
+
+              <input type="radio" class="btn-check" name="sex" id="female" value="F">
+              <label class="btn btn-outline-primary btn-lg" for="female">Female</label>
+            </div>
+          </div>
+
+          <!-- Chest pain -->
+          <div class="col-12">
+            <label class="form-label fw-bold">Chest pain when walking fast / climbing stairs?</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="chest_pain" value="ASY" id="cp-no" required>
+              <label class="btn btn-outline-success btn-lg" for="cp-no">No pain</label>
+
+              <input type="radio" class="btn-check" name="chest_pain" value="ATA" id="cp-sometimes">
+              <label class="btn btn-outline-warning btn-lg" for="cp-sometimes">Sometimes</label>
+
+              <input type="radio" class="btn-check" name="chest_pain" value="TA" id="cp-often">
+              <label class="btn btn-outline-danger btn-lg" for="cp-often">Often</label>
+            </div>
+          </div>
+
+          <!-- Cholesterol -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Cholesterol level?</label>
+            <input type="number" name="cholesterol" class="form-control form-control-lg"
+                   placeholder="e.g., 220" required min="100" max="600">
+            <small class="text-muted">From your blood report</small>
+          </div>
+
+          <!-- Fasting BS -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Fasting sugar > 120?</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="fasting_bs" value="0" id="sugar-no" required>
+              <label class="btn btn-outline-success btn-lg" for="sugar-no">No</label>
+
+              <input type="radio" class="btn-check" name="fasting_bs" value="1" id="sugar-yes">
+              <label class="btn btn-outline-danger btn-lg" for="sugar-yes">Yes</label>
+            </div>
+          </div>
+
+          <!-- Max HR -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Highest heart rate during exercise?</label>
+            <input type="number" name="max_hr" class="form-control form-control-lg"
+                   placeholder="e.g., 160" required min="60" max="220">
+            <small class="text-muted">From treadmill or smartwatch</small>
+          </div>
+
+          <!-- Exercise Angina -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Chest pain when exercising?</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="exercise_angina" value="N" id="ang-no" required>
+              <label class="btn btn-outline-success btn-lg" for="ang-no">No</label>
+
+              <input type="radio" class="btn-check" name="exercise_angina" value="Y" id="ang-yes">
+              <label class="btn btn-outline-danger btn-lg" for="ang-yes">Yes</label>
+            </div>
+          </div>
+
+          <!-- Oldpeak -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">ECG dip during exercise? (Oldpeak)</label>
+            <input type="number" step="0.1" name="oldpeak" class="form-control form-control-lg"
+                   placeholder="e.g., 0.0" required min="-2" max="6">
+            <small class="text-muted">Usually 0.0 if normal</small>
+          </div>
+
+          <!-- ST Slope -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">ECG slope after exercise?</label>
+            <select name="st_slope" class="form-select form-select-lg" required>
+              <option value="" disabled selected>Choose</option>
+              <option value="Up">Up (Normal)</option>
+              <option value="Flat">Flat (Risk)</option>
+              <option value="Down">Down (High Risk)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="text-center mt-5">
+          <button type="submit" class="btn btn-success btn-lg px-5 shadow-lg">
+            Check My Heart Risk
+          </button>
+        </div>
+      </form>
+
+      <!-- RESULT PROGRESS BAR -->
+{% if show_result %}
+<div class="result-box mt-5 p-4 rounded-4 text-white text-center">
+  <h2 class="mb-4">
+    {% if result == "Heart Disease" %}
+      High Risk – See a Doctor Soon
+    {% else %}
+      Low Risk – You're Doing Great!
+    {% endif %}
+  </h2>
+
+  <!-- SMOOTH PROGRESS BAR -->
+  <div class="progress mb-4" style="height: 50px; border-radius: 25px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);">
+    <div class="progress-bar bg-danger text-white fw-bold d-flex align-items-center justify-content-center" 
+         style="width: var(--prob-yes); transition: width 1.2s ease; font-size: 1.1rem">
+      Risk: {{ prob_yes }}
+    </div>
+    <div class="progress-bar bg-success text-white fw-bold d-flex align-items-center justify-content-center"
+         style="width: var(--prob-no); transition: width 1.2s ease; font-size: 1.1rem;">
+      Safe: {{ prob_no }}
+    </div>
+  </div>
+
+  <p class="fs-5 mb-0">{{ risk }}</p>
+  <small class="text-light">* Not a medical diagnosis. Consult a doctor.</small>
+</div>
+{% endif %}
+
+    </div>
+  </div>
+
+  <div class="text-center mt-4 text-muted small">
+    Made with care | Your data stays on this page
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
